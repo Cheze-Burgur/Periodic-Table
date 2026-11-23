@@ -62,6 +62,7 @@ function normalizeElement(element) {
         source: element.source ?? "",
 
         mass: element.atomic_mass,
+        atomicRadii: element.atomic_radii ?? {},
         electronegativity: element.electronegativity_pauling ?? null,
         electronAffinity: element.electron_affinity ?? null,
         ionizationEnergies: element.ionization_energies ?? [],

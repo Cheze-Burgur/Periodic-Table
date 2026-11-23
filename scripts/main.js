@@ -204,6 +204,7 @@ class PeriodicTable {
         this.detailsElectronegativity = document.getElementById("details-electronegativity");
         this.detailsAffinity = document.getElementById("details-affinity");
         this.detailsIonization = document.getElementById("details-ionization");
+        this.detailsAtomicRadii = document.getElementById("details-atomic-radii");
         this.detailsCategory = document.getElementById("details-category");
         this.detailsPeriodLabel = document.getElementById("details-period-label");
         this.detailsPeriod = document.getElementById("details-period");
@@ -812,6 +813,36 @@ class PeriodicTable {
                 this.detailsIonization.append(row);
             });
         }
+
+        const atomicRadiusTypes = [
+            ["empirical", "Empirical"],
+            ["calculated", "Calculated"],
+            ["van_der_waals", "van der Waals"],
+            ["covalent_single", "Covalent (single)"],
+            ["covalent_triple", "Covalent (triple)"],
+            ["metallic", "Metallic"]
+        ];
+        this.detailsAtomicRadii.replaceChildren();
+        atomicRadiusTypes.forEach(([key, label]) => {
+            const row = this.createElement("tr");
+            const type = this.createElement("th", "", label);
+            type.scope = "row";
+
+            const values = element.atomicRadii?.[key];
+            const numericValues = Array.isArray(values)
+                ? values
+                    .filter(value => this.formatUnspecifiedValue(value) === null)
+                    .map(Number)
+                    .filter(Number.isFinite)
+                : [];
+            const radiusText = numericValues.length > 0
+                ? numericValues.join(", ")
+                : UNSPECIFIED_VALUE_LABEL;
+            const radius = this.createElement("td", "", radiusText);
+
+            row.append(type, radius);
+            this.detailsAtomicRadii.append(row);
+        });
 
         // Category
         const categoryName =
