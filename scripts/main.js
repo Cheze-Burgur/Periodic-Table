@@ -1265,6 +1265,96 @@ document.addEventListener("keydown", event => {
     }
 });
 
+function initializeThemeToggle() {
+    const root = document.documentElement;
+    const toggle = document.getElementById("theme-toggle");
+    const label = document.getElementById("theme-toggle-label");
+    let theme = "dark";
+
+    try {
+        theme = localStorage.getItem("periodic-table-theme") === "light" ? "light" : "dark";
+    } catch (error) {
+        console.warn("Unable to read the saved theme preference:", error);
+    }
+
+    const applyTheme = (nextTheme, persist = false) => {
+        root.dataset.theme = nextTheme;
+        toggle.setAttribute("aria-pressed", String(nextTheme === "light"));
+        toggle.setAttribute("aria-label", `Switch to ${nextTheme === "light" ? "dark" : "light"} mode`);
+        toggle.title = `Switch to ${nextTheme === "light" ? "dark" : "light"} mode`;
+        label.textContent = nextTheme === "light" ? "Dark" : "Light";
+
+        if (persist) {
+            try {
+                localStorage.setItem("periodic-table-theme", nextTheme);
+            } catch (error) {
+                console.warn("Unable to save the theme preference:", error);
+            }
+        }
+    };
+
+    applyTheme(theme);
+    toggle.addEventListener("click", () => {
+        applyTheme(root.dataset.theme === "light" ? "dark" : "light", true);
+    });
+}
+
+function initializePrintControls() {
+    document.querySelectorAll("[data-print-target]").forEach(button => {
+        button.addEventListener("click", () => {
+            document.documentElement.dataset.printTarget = button.dataset.printTarget;
+            window.print();
+        });
+    });
+
+    window.addEventListener("beforeprint", () => {
+        if (document.documentElement.dataset.printTarget !== "table") {
+            return;
+        }
+
+        const rootStyle = getComputedStyle(document.documentElement);
+        const printFontSize = parseFloat(rootStyle.fontSize) *
+            parseFloat(rootStyle.getPropertyValue("--print-element-name-size"));
+        const printElementWidth = parseFloat(rootStyle.getPropertyValue("--print-element-width"));
+        const printElementPadding = parseFloat(rootStyle.getPropertyValue("--print-element-padding"));
+        const availableWidth = printElementWidth - 2 - 2 * printElementPadding;
+
+        document.querySelectorAll(".element-name").forEach(name => {
+            const text = name.querySelector(".element-name-track span:not([aria-hidden='true'])");
+
+            if (
+                !text ||
+                availableWidth <= 0 ||
+                !Number.isFinite(printFontSize) ||
+                !Number.isFinite(availableWidth)
+            ) {
+                return;
+            }
+
+            name.style.removeProperty("--print-name-fit-size");
+            name.style.setProperty("--print-name-fit-size", `${printFontSize}px`);
+
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const textWidth = range.getBoundingClientRect().width;
+
+            if (textWidth > availableWidth) {
+                const fittedFontSize = printFontSize * availableWidth / textWidth;
+                name.style.setProperty("--print-name-fit-size", `${fittedFontSize}px`);
+            } else {
+                name.style.removeProperty("--print-name-fit-size");
+            }
+        });
+    });
+
+    window.addEventListener("afterprint", () => {
+        document.querySelectorAll(".element-name").forEach(name => {
+            name.style.removeProperty("--print-name-fit-size");
+        });
+        document.documentElement.removeAttribute("data-print-target");
+    });
+}
+
 async function initialize() {
     const tableElement = document.getElementById("table-wrap");
     const loadStatus = document.getElementById("table-load-status");
@@ -1289,4 +1379,6 @@ async function initialize() {
     new PeriodicTable(tableElement, elements);
 }
 
+initializeThemeToggle();
+initializePrintControls();
 initialize();
