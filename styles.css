@@ -1721,6 +1721,28 @@ html[data-theme="light"] .icon-dark {
         font-size: 0.45rem;
     }
 
+    html[data-print-target="table"] .series-placeholder {
+        min-width: 0;
+        padding: 2px;
+        line-height: 1.1;
+    }
+
+    html[data-print-target="table"] .series-placeholder strong {
+        font-size: 0.6rem;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+
+    html[data-print-target="table"] .series-placeholder span {
+        font-size: 0.4rem;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+
+    html[data-print-target="table"] .series-label {
+        font-size: 0.55rem;
+    }
+
     html[data-print-target="table"] .element-name.overflowing .element-name-track {
         display: block;
         width: 100%;
